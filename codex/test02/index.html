@@ -1,0 +1,2738 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0c0e19" />
+    <title>方块进化 · BlockLab</title>
+    <style>:root {
+  color-scheme: dark;
+  --bg: #0b0d17;
+  --card: #161925;
+  --line: #2b2e40;
+  --text: #f4f4ff;
+  --muted: #9b9eb8;
+  --accent: #b198ff;
+  --mint: #5be4bc;
+  --tall: clamp(576px, calc(100svh - 164px), 732px);
+  --gap: clamp(14px, 1.5vw, 24px);
+  --pad: clamp(18px, 1.65vw, 26px);
+  font-family: Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  min-height: 100svh;
+  background:
+    radial-gradient(ellipse at 46% 48%, #57378426, transparent 60%),
+    radial-gradient(ellipse at 80% 26%, #27245917, transparent 50%);
+}
+button {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  transition:
+    background 0.16s,
+    color 0.16s,
+    transform 0.16s,
+    border-color 0.16s;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button:active:not(:disabled) {
+  transform: scale(0.975);
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+button:focus-visible,
+canvas:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+button:hover:not(:disabled) {
+  color: white;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h2,
+.brand,
+.tools,
+.nav,
+.rank-head,
+.analysis-head,
+.best,
+.run-row,
+.evolution > div,
+.modal-head,
+.weight,
+.split {
+  display: flex;
+  align-items: center;
+}
+.nav,
+.rank-head,
+.analysis-head,
+.evolution > div,
+.modal-head,
+.weight,
+.split {
+  justify-content: space-between;
+}
+[data-icon] {
+  display: inline-flex;
+}
+svg {
+  flex: none;
+}
+header {
+  border-bottom: 1px solid #ffffff12;
+  background: #0e101bc4;
+}
+.nav {
+  max-width: 1550px;
+  margin: auto;
+  height: 76px;
+  padding: 0 5%;
+}
+.brand {
+  gap: 12px;
+}
+.brand h1 {
+  font-size: 22px;
+  font-weight: 730;
+  letter-spacing: 0.03em;
+}
+.brand span {
+  font-family: ui-monospace, monospace;
+  color: #9494ac;
+  letter-spacing: 0.14em;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 2px 0 0 3px;
+}
+.tools {
+  gap: 19px;
+  color: #c3c5d8;
+}
+.tools i {
+  height: 18px;
+  width: 1px;
+  background: var(--line);
+}
+.tools button {
+  min-height: 44px;
+  font-size: 14px;
+}
+#sound {
+  min-width: 36px;
+  margin-right: -6px;
+}
+main {
+  width: min(92vw, calc((var(--tall) - 52px) * 0.667 + 685px));
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(224px, 0.825fr) calc((var(--tall) - 52px) * 0.667) minmax(288px, 1fr);
+  gap: var(--gap);
+  min-height: calc(100svh - 77px);
+  align-content: center;
+  padding: 34px 0 42px;
+}
+.left,
+.right,
+.play-area {
+  height: var(--tall);
+  min-width: 0;
+}
+.left,
+.right {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--gap) * 0.85);
+}
+.card {
+  background: linear-gradient(112deg, #1a1d2c 0%, var(--card) 85%);
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  padding: var(--pad);
+  box-shadow: 0 7px 20px #0000000f;
+}
+h2 {
+  font-size: 17px;
+  gap: 10px;
+  font-weight: 630;
+  letter-spacing: 0.01em;
+}
+h2 svg {
+  color: var(--accent);
+  width: 21px;
+  height: 21px;
+}
+.digit,
+.rank-num,
+.average,
+.speeds,
+.weight code,
+#history {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+.scores {
+  flex: 1.1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.scores h2,
+.upcoming h2 {
+  font-size: 15px;
+  color: #c8cada;
+}
+.scores h2 svg,
+.upcoming h2 svg {
+  width: 18px;
+  height: 18px;
+}
+#score {
+  font-size: clamp(42px, 3.8vw, 58px);
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  font-weight: 750;
+  margin: 8px 0;
+  color: #faf9ff;
+}
+#score span {
+  color: #44475e;
+}
+.best {
+  color: var(--muted);
+  gap: 7px;
+  font-size: 14px;
+}
+.best svg {
+  color: #ffca62;
+  width: 16px;
+}
+.best b {
+  margin-left: auto;
+  font-size: 17px;
+  color: #ffce77;
+}
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--line);
+  margin-top: 17px;
+  padding-top: 17px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.stats div + div {
+  padding-left: 24px;
+  border-left: 1px solid var(--line);
+}
+.stats b {
+  display: block;
+  color: var(--text);
+  font-size: 25px;
+  margin-top: 6px;
+  line-height: 1;
+}
+.upcoming {
+  padding-bottom: calc(var(--pad) * 0.77);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+#queue {
+  width: 100%;
+  height: clamp(44px, calc(var(--tall) * 0.084), 64px);
+  object-fit: contain;
+}
+.controls {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  flex: 1;
+}
+.seg {
+  background: #0e101c;
+  border-radius: 11px;
+  display: flex;
+  padding: 4px;
+}
+.seg button {
+  flex: 1;
+  font-size: 14px;
+  min-height: 36px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-weight: 550;
+}
+.seg button[aria-pressed='true'] {
+  color: #d3c5ff;
+  background: #352e54;
+}
+.seg button:hover:not([aria-pressed='true']),
+.secondary:hover,
+#reset:hover,
+.touch button:hover {
+  background: #303349;
+}
+.speeds {
+  gap: 4px;
+  background: none;
+  padding: 0;
+}
+.speeds button {
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 34px;
+}
+.speeds button[aria-pressed='true'] {
+  color: var(--accent);
+  background: #aa89ff20;
+  border: 1px solid #aa89ff45;
+}
+.speed-label {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 9px;
+}
+.run-row {
+  gap: 10px;
+}
+.primary,
+.secondary,
+#reset,
+.touch button {
+  min-height: 48px;
+  border-radius: 11px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.primary {
+  background: #ac90ff;
+  color: #17112d;
+  flex: 1;
+  font-size: 16px;
+  box-shadow:
+    inset 0 1px #ffffff44,
+    0 4px 16px #8154ff14;
+}
+.primary:hover:not(:disabled) {
+  background: #c0aaff;
+  color: #17112d;
+}
+#reset,
+.secondary,
+.touch button {
+  background: #222537;
+  border: 1px solid #34374b;
+  color: #d7daed;
+}
+#reset {
+  width: 48px;
+}
+#keys {
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+  color: #c2c4df;
+  text-align: center;
+  line-height: 1.7;
+}
+.play-area {
+  position: relative;
+}
+.board {
+  position: relative;
+  width: 100%;
+  height: calc(100% - 52px);
+  border: 1px solid #45445f;
+  border-radius: 0 0 18px 18px;
+  box-shadow:
+    0 0 0 5px #7370af0d,
+    0 14px 60px #0003,
+    inset 0 0 50px #07081566;
+  background: #101321;
+  overflow: hidden;
+}
+canvas {
+  display: block;
+}
+#field {
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+}
+#overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: #080a19bc;
+  backdrop-filter: blur(4px);
+  text-align: center;
+  padding: 24px;
+}
+#overlay h2 {
+  font-size: 25px;
+}
+#overlay p {
+  color: #c4c3d9;
+  font-size: 15px;
+  line-height: 1.8;
+}
+#overlay button {
+  flex: none;
+  padding: 0 30px;
+  margin-top: 8px;
+}
+#overlay progress {
+  width: 65%;
+  height: 8px;
+  accent-color: var(--mint);
+}
+.touch {
+  display: none;
+}
+.ranks {
+  display: flex;
+  flex-direction: column;
+  flex: 1.52;
+  min-height: 0;
+}
+.generation {
+  font-size: 12px;
+  gap: 6px;
+  background: #5deac011;
+  color: var(--mint);
+  border-radius: 16px;
+  padding: 5px 10px;
+  font-weight: 550;
+}
+.generation:before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--mint);
+  border-radius: 50%;
+  box-shadow: 0 0 10px #5ce6c977;
+}
+.table-head,
+.strategy {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 34px 1fr auto;
+  padding: 0 13px;
+  gap: 10px;
+}
+.table-head {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 21px 0 10px;
+}
+.table-head span:first-child {
+  text-align: center;
+}
+#list {
+  flex: auto;
+  display: grid;
+  grid-template-rows: repeat(5, 1fr);
+  gap: 6px;
+}
+.strategy {
+  text-align: left;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  background: #ffffff03;
+}
+.strategy:hover {
+  background: #ffffff08;
+}
+.strategy[aria-pressed='true'] {
+  position: relative;
+  background: #383054;
+  border-color: #b69aff;
+  box-shadow: inset 4px 0 #b69aff;
+  color: white;
+}
+.rank-num {
+  font-size: 15px;
+  color: #80859e;
+  text-align: center;
+  font-weight: 650;
+}
+.strategy:nth-child(1) .rank-num {
+  color: #ffd16e;
+}
+.strategy:nth-child(2) .rank-num {
+  color: #c8d2eb;
+}
+.strategy:nth-child(3) .rank-num {
+  color: #f3a374;
+}
+.strat-name {
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 550;
+  gap: 11px;
+  white-space: nowrap;
+}
+.alien {
+  width: 25px;
+  height: 23px;
+}
+.average {
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  color: #dddff3;
+}
+.strategy[aria-pressed='true'] .average {
+  color: #c1acff;
+}
+.analysis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  flex: 1;
+}
+#details {
+  color: var(--muted);
+  gap: 2px;
+  font-size: 13px;
+}
+#details svg {
+  width: 15px;
+}
+#description {
+  color: #aeb1c9;
+  font-size: 14px;
+  line-height: 1.85;
+  min-height: 3.7em;
+}
+#description strong {
+  color: #c3adff;
+  font-weight: 600;
+}
+.evolution {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.evolution strong {
+  font-weight: 500;
+  font-size: 14px;
+}
+[role='switch'] {
+  width: 40px;
+  height: 22px;
+  border-radius: 20px;
+  background: #494b64;
+  position: relative;
+}
+[role='switch'] i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: white;
+  position: absolute;
+  left: 3px;
+  transition: transform 0.2s;
+}
+[role='switch'][aria-checked='true'] {
+  background: #9975ff;
+}
+[role='switch'][aria-checked='true'] i {
+  transform: translateX(18px);
+}
+.secondary {
+  width: 100%;
+  margin-top: 16px;
+  min-height: 42px;
+  font-size: 14px;
+}
+#train {
+  color: #cbbaff;
+}
+dialog {
+  background: #191c2c;
+  border: 1px solid #373b52;
+  color: var(--text);
+  padding: 25px 28px 30px;
+  border-radius: 20px;
+  width: min(440px, 92vw);
+  max-height: 90svh;
+  box-shadow: 0 28px 80px #0007;
+}
+dialog::backdrop {
+  background: #050613ac;
+  backdrop-filter: blur(5px);
+}
+.modal-head {
+  margin-bottom: 16px;
+}
+.modal-head h2 {
+  font-size: 20px;
+}
+.modal-head button {
+  width: 40px;
+  height: 40px;
+  margin-right: -9px;
+  color: var(--muted);
+}
+dialog p {
+  line-height: 1.8;
+  font-size: 14px;
+  color: #b6bbd4;
+  margin: 10px 0 18px;
+}
+dialog p:last-child {
+  margin-bottom: 0;
+}
+dialog h3 {
+  font-size: 15px;
+  margin: 13px 0 4px;
+  color: #dbd0ff;
+}
+.weight,
+.split {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.weight code {
+  font-size: 15px;
+  color: #bba5ff;
+}
+.weight .pos {
+  color: var(--mint);
+}
+#history {
+  color: #cbc1ff;
+}
+dialog .primary {
+  width: 100%;
+  margin-top: 10px;
+}
+#toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 24px;
+  z-index: 10;
+  border: 1px solid #464866;
+  background: #252940;
+  color: #f6f4ff;
+  border-radius: 12px;
+  padding: 14px 22px;
+  box-shadow: 0 6px 24px #0004;
+  text-align: center;
+  font-size: 14px;
+  max-width: 95%;
+  width: max-content;
+  pointer-events: none;
+}
+@media (max-height: 805px) and (min-width: 951px) {
+  :root {
+    --pad: 18px;
+    --gap: 16px;
+  }
+  main {
+    padding: 20px 0 22px;
+    min-height: calc(100svh - 65px);
+  }
+  .nav {
+    height: 64px;
+  }
+  .controls {
+    gap: 12px;
+  }
+  .analysis {
+    gap: 10px;
+  }
+  .stats {
+    padding-top: 12px;
+    margin-top: 12px;
+  }
+  .upcoming {
+    gap: 10px;
+  }
+  #score {
+    font-size: 46px;
+  }
+  .table-head {
+    margin: 15px 0 8px;
+  }
+  .evolution {
+    padding-top: 12px;
+  }
+  .secondary {
+    margin-top: 12px;
+  }
+}
+@media (max-width: 1140px) and (min-width: 951px) {
+  :root {
+    --pad: 16px;
+    --gap: 14px;
+    --tall: clamp(570px, min(100svh - 133px, 60vw), 668px);
+  }
+  main {
+    width: 95vw;
+    grid-template-columns: minmax(210px, 0.79fr) calc((var(--tall) - 52px) * 0.667) minmax(272px, 1fr);
+  }
+  .table-head,
+  .strategy {
+    padding: 0 8px;
+    gap: 6px;
+    grid-template-columns: 26px 1fr auto;
+  }
+  .strat-name {
+    font-size: 14px;
+    gap: 8px;
+  }
+  .speeds button {
+    font-size: 13px;
+  }
+  .analysis {
+    gap: 10px;
+  }
+}
+@media (max-width: 950px) {
+  :root {
+    --tall: clamp(535px, min(100svh - 108px, 80vw), 680px);
+    --gap: 15px;
+    --pad: 18px;
+  }
+  .nav {
+    height: 64px;
+  }
+  main {
+    grid-template-columns: 1fr calc((var(--tall) - 52px) * 0.667);
+    width: min(95vw, 760px);
+    gap: var(--gap);
+    padding: 22px 0 36px;
+    min-height: auto;
+  }
+  .right {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: 1.12fr 1fr;
+    height: auto;
+  }
+  #list {
+    gap: 4px;
+  }
+  .strategy {
+    min-height: 47px;
+  }
+  .controls {
+    gap: 12px;
+  }
+  .upcoming {
+    gap: 8px;
+  }
+  .table-head,
+  .strategy {
+    padding: 0 7px;
+    gap: 6px;
+    grid-template-columns: 30px 1fr auto;
+  }
+  .touch:not([hidden]) {
+    position: absolute;
+    display: flex;
+    top: calc(100% + 8px);
+    width: 100%;
+    gap: 6px;
+  }
+  .touch button {
+    flex: 1;
+  }
+  main:has(.touch:not([hidden])) .right {
+    margin-top: 56px;
+  }
+}
+@media (max-width: 700px) {
+  :root {
+    --gap: 12px;
+    --pad: 16px;
+  }
+  .nav {
+    height: 58px;
+    padding: 0 4%;
+  }
+  .brand {
+    gap: 8px;
+  }
+  .brand h1 {
+    font-size: 18px;
+  }
+  .brand > svg {
+    width: 28px;
+  }
+  .brand span {
+    display: none;
+  }
+  .tools {
+    gap: 11px;
+  }
+  .tools button {
+    font-size: 13px;
+  }
+  main {
+    display: flex;
+    flex-direction: column;
+    max-width: 480px;
+    padding: 14px 0 28px;
+    width: 94%;
+  }
+  .left,
+  .right {
+    display: contents;
+  }
+  .card {
+    border-radius: 15px;
+  }
+  .scores {
+    order: 1;
+    display: grid;
+    grid-template-columns: 1fr minmax(128px, 42%);
+    grid-template-rows: auto auto;
+    gap: 4px 8px;
+    padding: 12px 16px;
+  }
+  .scores h2 {
+    font-size: 13px;
+    grid-column: 1;
+    grid-row: 1;
+    gap: 6px;
+  }
+  .scores h2 svg {
+    width: 15px;
+  }
+  #score {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: 29px;
+    margin: 0;
+  }
+  .best {
+    font-size: 11px;
+    gap: 5px;
+    justify-content: flex-end;
+  }
+  .best b {
+    font-size: 13px;
+    margin: 0;
+  }
+  .best svg {
+    width: 13px;
+  }
+  .stats {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+    font-size: 11px;
+    padding: 0;
+    margin: 0;
+    border: none;
+  }
+  .stats div + div {
+    padding-left: 10px;
+  }
+  .stats b {
+    font-size: 16px;
+    margin-top: 3px;
+  }
+  .upcoming {
+    order: 2;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 0 12px;
+    border: none;
+    box-shadow: none;
+    background: none;
+  }
+  .upcoming h2 {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .upcoming h2 svg {
+    width: 14px;
+  }
+  #queue {
+    width: 160px;
+    height: 33px;
+  }
+  .play-area {
+    order: 3;
+    width: min(96%, 35svh + 12px);
+    height: auto;
+    align-self: center;
+  }
+  .board {
+    aspect-ratio: 2/3;
+    height: auto;
+    border-radius: 0 0 13px 13px;
+  }
+  .touch:not([hidden]) {
+    position: static;
+    margin-top: 8px;
+  }
+  .controls {
+    order: 4;
+    display: grid;
+    grid-template-columns: 1fr 1.04fr;
+    gap: 10px;
+    padding: 12px;
+    flex: auto;
+  }
+  .modes button {
+    min-height: 34px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .modes svg {
+    width: 16px;
+  }
+  .run-row {
+    gap: 6px;
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .run-row .primary,
+  #reset {
+    min-height: 42px;
+    font-size: 14px;
+    gap: 4px;
+  }
+  #reset {
+    width: 38px;
+  }
+  #speed-controls {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .speed-label {
+    margin: 0;
+    font-size: 12px;
+  }
+  .speeds {
+    flex: 1;
+  }
+  .speeds button {
+    min-height: 32px;
+    font-size: 13px;
+  }
+  #keys {
+    display: none;
+  }
+  .ranks {
+    order: 5;
+    flex: auto;
+  }
+  .analysis {
+    order: 6;
+    flex: auto;
+  }
+  .table-head {
+    margin: 16px 0 7px;
+  }
+  .table-head,
+  .strategy {
+    padding: 0 12px;
+    gap: 10px;
+  }
+  #toast {
+    font-size: 13px;
+    padding: 12px 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 989px) {
+  .controls {
+    gap: 10px;
+  }
+  .stats {
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+  .upcoming {
+    gap: 8px;
+  }
+}
+@media (max-width: 365px) {
+  .controls {
+    padding: 10px;
+    gap: 7px;
+  }
+  .run-row .primary {
+    font-size: 13px;
+  }
+  .modes button {
+    font-size: 12px;
+  }
+  .run-row svg {
+    width: 15px;
+  }
+  .scores {
+    padding: 12px;
+  }
+  .touch button {
+    min-height: 44px;
+  }
+}
+
+#pilot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 18px;
+  background: linear-gradient(105deg, #352856, #22213d);
+  border: 1px solid #63558e;
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+  color: #cbc2ea;
+  font-size: 13px;
+  white-space: nowrap;
+}
+#pilot strong {
+  color: white;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.035em;
+}
+#pilot small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+}
+#pilot small::before {
+  content: '';
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+#pilot[data-status='playing'] small {
+  color: var(--mint);
+}
+#pilot[data-status='training'] small,
+#pilot[data-status='paused'] small {
+  color: #ffce77;
+}
+.strategy[aria-pressed='true']::before {
+  content: '✓';
+  display: grid;
+  place-items: center;
+  position: absolute;
+  left: -9px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #bfabff;
+  color: #17112d;
+  font-size: 13px;
+  font-weight: 800;
+}
+.strategy[aria-pressed='true'] .strat-name {
+  font-weight: 700;
+}
+@media (max-width: 700px) {
+  #pilot {
+    height: 42px;
+    padding: 0 12px;
+    gap: 7px;
+    border-radius: 13px 13px 0 0;
+    font-size: 12px;
+  }
+  #pilot strong {
+    font-size: 16px;
+  }
+  #pilot .alien {
+    width: 21px;
+  }
+  .play-area {
+    width: min(96%, 35svh - 12px);
+  }
+}
+@media (max-width: 365px), (max-height: 650px) and (max-width: 700px) {
+  #pilot {
+    padding: 0 8px;
+    gap: 6px;
+  }
+  #pilot strong {
+    font-size: 14px;
+  }
+  #pilot small {
+    gap: 3px;
+  }
+  .play-area {
+    min-width: min(96%, 248px);
+  }
+}
+
+#horizon {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mint);
+}
+.train-buttons {
+  gap: 8px;
+}
+.train-buttons .secondary {
+  flex: 1;
+  gap: 5px;
+}
+#batch {
+  background: #332b50;
+  color: #d9caff;
+  border-color: #514372;
+}
+#batch:hover {
+  background: #48356f;
+}
+#overlay .stop {
+  min-height: 40px;
+  color: #dbd3ff;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+@media (max-width: 700px) {
+  #horizon {
+    display: none;
+  }
+}
+</style>
+  </head>
+  <body>
+    <header>
+      <div class="nav">
+        <div class="brand">
+          <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+            <g fill="#ae96ff">
+              <rect x="1" y="12" width="10" height="10" rx="2.3" />
+              <rect x="13" y="12" width="10" height="10" rx="2.3" />
+              <rect x="25" y="12" width="10" height="10" rx="2.3" />
+              <rect x="13" y="24" width="10" height="10" rx="2.3" />
+            </g>
+            <rect x="13" y="0" width="10" height="10" rx="2.3" fill="#63e9c1" />
+          </svg>
+          <h1>方块进化</h1>
+          <span>BLOCK LAB</span>
+        </div>
+        <div class="tools">
+          <button id="sound" aria-label="开启音效"></button><i></i
+          ><button data-action="help"><span data-icon="help"></span>玩法说明</button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="left">
+        <section class="card scores">
+          <h2><span data-icon="score"></span>当前得分</h2>
+          <div id="score" class="digit">0</div>
+          <div class="best">
+            <span data-icon="trophy"></span>历史最高 <b class="digit" id="record">0</b>
+          </div>
+          <div class="stats">
+            <div>消除行数<b class="digit" id="lines">0</b></div>
+            <div>当前等级<b class="digit" id="level">1</b></div>
+          </div>
+        </section>
+        <section class="card upcoming">
+          <h2><span data-icon="next"></span>接下来<small id="horizon">四块预判</small></h2>
+          <canvas width="630" height="140" id="queue" aria-label="接下来的三个方块"></canvas>
+        </section>
+        <section class="card controls">
+          <div class="seg modes">
+            <button data-mode="auto" aria-pressed="true"><span data-icon="bot"></span>自动</button
+            ><button data-mode="manual" aria-pressed="false"><span data-icon="pad"></span>手动</button>
+          </div>
+          <div id="speed-controls">
+            <div class="speed-label">运行速度</div>
+            <div class="seg speeds">
+              <button data-speed="1">1×</button><button data-speed="2">2×</button
+              ><button data-speed="5">5×</button><button data-speed="10">10×</button
+              ><button data-speed="50">50×</button>
+            </div>
+          </div>
+          <div id="keys" hidden><span>← → 移动　 ↑ 旋转</span><span>↓ 加速　 空格 落到底</span></div>
+          <div class="run-row">
+            <button class="primary" id="run"></button
+            ><button id="reset" title="重新开局" aria-label="重新开局">
+              <span data-icon="reset"></span>
+            </button>
+          </div>
+        </section>
+      </div>
+      <div class="play-area">
+        <div id="pilot" role="status" aria-live="polite" aria-atomic="true"></div>
+        <div class="board">
+          <canvas
+            id="field"
+            width="1080"
+            height="1620"
+            tabindex="0"
+            aria-label="12 列 18 行落块游戏区"
+          ></canvas>
+          <div id="overlay" hidden></div>
+        </div>
+        <div class="touch" hidden>
+          <button data-input="left" aria-label="左移"></button
+          ><button data-input="right" aria-label="右移"></button
+          ><button data-input="rotate" aria-label="旋转"></button
+          ><button data-input="down" aria-label="下移"></button
+          ><button data-input="slam" aria-label="落到底"></button>
+        </div>
+      </div>
+      <div class="right">
+        <section class="card ranks">
+          <div class="rank-head">
+            <h2><span data-icon="rank"></span>策略排行榜</h2>
+            <button class="generation" id="generation" data-action="generation"></button>
+          </div>
+          <div class="table-head"><span>排名</span><span>策略名称</span><span>平均分</span></div>
+          <div id="list" role="group" aria-label="选择自动运行策略"></div>
+        </section>
+        <section class="card analysis">
+          <div class="analysis-head">
+            <h2><span data-icon="brain"></span>策略解析</h2>
+            <button data-action="details" id="details">查看权重<span data-icon="right"></span></button>
+          </div>
+          <p id="description"></p>
+          <div class="evolution">
+            <div>
+              <strong>失败后自动进化</strong
+              ><button role="switch" id="evolve" aria-label="失败后自动进化" aria-checked="true">
+                <i></i>
+              </button>
+            </div>
+            <div class="train-buttons">
+              <button class="secondary" id="train"><span data-icon="evolve"></span>进化 1 代</button>
+              <button class="secondary" id="batch">连训 5 代</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <dialog id="dialog" aria-labelledby="title"></dialog>
+    <div id="toast" role="status" hidden></div>
+    <script type="module">// Each filled cell is a colour index. Coordinates grow from the top left.
+const W = 12,
+  H = 18
+const forms = [
+  ['111', '010', '010'],
+  ['111'],
+  ['11', '11'],
+  ['100', '111'],
+  ['110', '011'],
+  ['011', '110'],
+  ['010', '111', '010'],
+  ['11', '11', '10'],
+  ['10', '11'],
+  ['11111'],
+  ['001', '001', '111'],
+]
+const shapes = forms.map((rows) => {
+  const rotations = []
+  for (let i = 0; i < 4; i++) {
+    const cells = []
+    rows.forEach((row, y) =>
+      [...row].forEach((c, x) => {
+        if (c === '1') cells.push([x, y])
+      }),
+    )
+    const w = rows[0].length,
+      h = rows.length
+    if (!rotations.some((r) => r.key === rows.join('/')))
+      rotations.push({ w, h, cells, key: rows.join('/') })
+    rows = Array.from({ length: w }, (_, x) =>
+      rows
+        .map((row) => row[x])
+        .reverse()
+        .join(''),
+    )
+  }
+  return rotations
+})
+function random(seed) {
+  let x = seed >>> 0
+  return () => {
+    x = (Math.imul(x, 1664525) + 1013904223) >>> 0
+    return x / 4294967296
+  }
+}
+function opening() {
+  const board = new Uint8Array(W * H)
+  const rows = [
+    '000000000000',
+    '000000000000',
+    '030000000000',
+    '330000000077',
+    '322200005577',
+    '664000855990',
+    '064411888999',
+    '044411084444',
+  ]
+  rows.forEach((row, j) => [...row].forEach((c, x) => (board[(H - rows.length + j) * W + x] = Number(c))))
+  return board
+}
+function createGame(seed) {
+  const rng = random(seed)
+  const game = {
+    seed,
+    rng,
+    board: opening(),
+    bag: [],
+    queue: [0, 1, 2, 3],
+    lines: 0,
+    score: 0,
+    placed: 0,
+    combo: 0,
+    over: false,
+  }
+  spawn(game)
+  return game
+}
+function spawn(g) {
+  while (g.queue.length < 4) {
+    if (!g.bag.length) {
+      g.bag = shapes.map((_, i) => i)
+      for (let i = g.bag.length - 1; i > 0; i--) {
+        const j = Math.floor(g.rng() * (i + 1))
+        ;[g.bag[i], g.bag[j]] = [g.bag[j], g.bag[i]]
+      }
+    }
+    g.queue.push(g.bag.pop())
+  }
+  const id = g.queue.shift()
+  g.piece = { id, r: 0, x: Math.floor((W - shapes[id][0].w) / 2), y: 0 }
+  if (!fits(g.board, id, 0, g.piece.x, 0)) g.over = true
+}
+function fits(board, id, r, x, y) {
+  const s = shapes[id][r]
+  if (y < 0 || x < 0 || x + s.w > W || y + s.h > H) return false
+  for (const [dx, dy] of s.cells) if (board[(y + dy) * W + x + dx]) return false
+  return true
+}
+function dropY(board, id, r, x, y = 0) {
+  while (fits(board, id, r, x, y + 1)) y++
+  return y
+}
+function slide(g, dx, dy) {
+  const p = g.piece
+  if (g.over || !fits(g.board, p.id, p.r, p.x + dx, p.y + dy)) return false
+  p.x += dx
+  p.y += dy
+  return true
+}
+function rotate(g) {
+  const p = g.piece,
+    r = (p.r + 1) % shapes[p.id].length
+  for (const dx of [0, -1, 1, -2, 2]) {
+    if (!g.over && fits(g.board, p.id, r, p.x + dx, p.y)) {
+      p.r = r
+      p.x += dx
+      return true
+    }
+  }
+  return false
+}
+function put(board, id, r, x, y, rows) {
+  const shape = shapes[id][r]
+  for (const [dx, dy] of shape.cells) board[(y + dy) * W + x + dx] = id + 1
+  let cleared = 0
+  for (let j = y; j < y + shape.h; j++) {
+    let k = j * W,
+      end = k + W
+    while (k < end && board[k]) k++
+    if (k !== end) continue
+    rows?.push(j)
+    cleared++
+    board.copyWithin(W, 0, j * W)
+    board.fill(0, 0, W)
+  }
+  return cleared
+}
+const level = (g) => 1 + Math.floor(g.placed / 25)
+function points(n, combo) {
+  return n ? 50 * n * (n + 1) + 50 * combo : 0
+}
+function lock(g) {
+  if (g.over) return
+  const p = g.piece,
+    rows = []
+  p.y = dropY(g.board, p.id, p.r, p.x, p.y)
+  const count = put(g.board, p.id, p.r, p.x, p.y, rows)
+  const gain = points(count, g.combo)
+  g.combo = count ? g.combo + 1 : 0
+  g.score += gain
+  g.lines += count
+  g.placed++
+  spawn(g)
+  return { rows, gain }
+}
+
+// Legal straight drops only. A path to each position must exist at the current
+// height. This also allows the AI to take over partway through a manual turn.
+function placements(g) {
+  const p = g.piece,
+    options = []
+  let x = p.x
+  for (let t = 0; t < shapes[p.id].length; t++) {
+    const r = (p.r + t) % shapes[p.id].length
+    if (t) {
+      const dx = [0, -1, 1, -2, 2].find((d) => fits(g.board, p.id, r, x + d, p.y))
+      if (dx === undefined) break
+      x += dx
+    }
+    let l = x
+    while (fits(g.board, p.id, r, l - 1, p.y)) l--
+    for (let i = l; fits(g.board, p.id, r, i, p.y); i++) {
+      options.push({ id: p.id, x: i, y: dropY(g.board, p.id, r, i, p.y), r, t, origin: x })
+    }
+  }
+  return options
+}
+// Features: summed heights, enclosed gaps, unevenness, tallest stack,
+// deep wells, linear line reward, multiple-line reward, combo continuation.
+function features(board, n, combo) {
+  let sum = 0,
+    holes = 0,
+    rough = 0,
+    peak = 0,
+    wells = 0,
+    last = H,
+    before = H
+  for (let x = 0; x < W; x++) {
+    let j = 0
+    while (j < H && !board[j * W + x]) j++
+    const height = H - j
+    for (j++; j < H; j++) if (!board[j * W + x]) holes++
+    if (x) {
+      rough += Math.abs(height - last)
+      wells += Math.max(0, Math.min(before, height) - last - 1)
+    }
+    sum += height
+    peak = Math.max(peak, height)
+    before = last
+    last = height
+  }
+  wells += Math.max(0, before - last - 1)
+  return [sum, holes, rough, peak, wells, n, n * (n - 1), n ? Math.min(combo, 3) : 0]
+}
+// The visible queue is the entire information horizon. For an unobstructed
+// spawn, all straight drops are reachable. Near the ceiling we replay kicks
+// and horizontal reachability with the same code as the interactive board.
+const masks = shapes.map((all) =>
+  all.map((s) => {
+    const bits = new Int32Array(s.w),
+      base = new Int32Array(s.w).fill(H)
+    for (const [x, y] of s.cells) {
+      const z = s.h - y - 1
+      bits[x] |= 1 << z
+      base[x] = Math.min(base[x], z)
+    }
+    return { bits, base }
+  }),
+)
+const openDrops = shapes.map((all, id) =>
+  all.flatMap((s, r) => Array.from({ length: W - s.w + 1 }, (_, x) => ({ id, r, t: r, x }))),
+)
+function previewMoves(parent, id) {
+  if (parent.peak <= H - 5) return openDrops[id]
+  const board = new Uint8Array(W * H)
+  for (let x = 0; x < W; x++)
+    for (let y = 0; y < H; y++) board[y * W + x] = (parent.cols[x] >>> (H - y - 1)) & 1
+  const x = Math.floor((W - shapes[id][0].w) / 2)
+  if (!fits(board, id, 0, x, 0)) return []
+  return placements({ board, piece: { x, y: 0, r: 0, id } })
+}
+const pop = new Uint8Array(1 << H)
+for (let i = 1; i < pop.length; i++) pop[i] = pop[i >>> 1] + (i & 1)
+function beamNode() {
+  return { cols: new Int32Array(W), value: 0, combo: 0, bonus: 0, first: null, peak: 0, forecast: 0 }
+}
+const width = 9
+function layer() {
+  return Array.from({ length: width }, beamNode)
+}
+const layers = [layer(), layer()]
+const testCols = new Int32Array(W)
+function expand(parent, candidates, out, count, capacity, weights, discount, firstLayer) {
+  const cols = parent.cols
+  for (const move of candidates) {
+    const { x, id, r } = move
+    const { bits, base } = masks[id][r]
+    let bottom = 0
+    if (move.y !== undefined) bottom = H - move.y - shapes[id][r].h
+    else
+      for (let i = 0; i < bits.length; i++)
+        bottom = Math.max(bottom, 32 - Math.clz32(cols[x + i]) - base[i])
+    testCols.set(cols)
+    for (let i = 0; i < bits.length; i++) testCols[x + i] |= bits[i] << bottom
+    let full = testCols[0]
+    for (let i = 1; i < W && full; i++) full &= testCols[i]
+    const n = pop[full]
+    while (full) {
+      const bit = 1 << (31 - Math.clz32(full))
+      const low = bit - 1
+      for (let i = 0; i < W; i++) testCols[i] = (testCols[i] & low) | ((testCols[i] >>> 1) & ~low)
+      full ^= bit
+    }
+    let total = 0,
+      holes = 0,
+      rough = 0,
+      peak = 0,
+      wells = 0,
+      buried = 0,
+      edges = 0,
+      last = H,
+      prev = H
+    for (let i = 0; i < W; i++) {
+      const c = testCols[i],
+        h = 32 - Math.clz32(c),
+        gaps = h - pop[c]
+      total += h
+      holes += gaps
+      if (gaps) {
+        // Count solid cells above the lowest empty cell.
+        const low = ~c & (c + 1)
+        buried += pop[c & -low]
+      }
+      if (i) {
+        rough += Math.abs(h - last)
+        wells += Math.max(0, Math.min(prev, h) - last - 1)
+        edges += pop[c ^ testCols[i - 1]]
+      }
+      peak = Math.max(peak, h)
+      prev = last
+      last = h
+    }
+    wells += Math.max(0, prev - last - 1)
+    const danger = Math.max(0, peak - 10)
+    const bonus =
+      parent.bonus +
+      discount *
+        (weights[5] * n + weights[6] * n * (n - 1) + weights[7] * (n ? Math.min(3, parent.combo) : 0))
+    // Board shape is a terminal cost. Rewards accumulate only when a move
+    // scores; doing nothing cannot repeatedly earn the same position value.
+    const value =
+      bonus +
+      weights[0] * total +
+      weights[1] * holes +
+      weights[2] * rough +
+      weights[3] * peak +
+      weights[4] * wells +
+      weights[8] * buried +
+      weights[9] * edges +
+      weights[10] * danger * danger
+    if (count === capacity && value <= out[count - 1].value) continue
+    let k = Math.min(count, capacity - 1)
+    const dst = out[k]
+    while (k > 0 && out[k - 1].value < value) {
+      out[k] = out[k - 1]
+      k--
+    }
+    out[k] = dst
+    dst.value = value
+    dst.cols.set(testCols)
+    dst.bonus = bonus
+    dst.peak = peak
+    dst.combo = n ? parent.combo + 1 : 0
+    dst.first = firstLayer ? move : parent.first
+    dst.forecast = parent.forecast + points(n, parent.combo)
+    if (count < capacity) count++
+  }
+  return count
+}
+function bestMove(g, weights, beamWidth = width, depth = 4) {
+  if (g.over) return null
+  const root = layers[0][0]
+  root.cols.fill(0)
+  root.combo = g.combo
+  root.bonus = 0
+  root.forecast = 0
+  for (let j = 0; j < g.board.length; j++)
+    if (g.board[j]) root.cols[j % W] |= 1 << (H - 1 - Math.floor(j / W))
+  // As the stack rises, relax the cost of a single clear for all plans
+  // under comparison. At 14 rows it becomes an immediate positive reward.
+  let height = 0
+  for (const c of root.cols) height = Math.max(height, 32 - Math.clz32(c))
+  if (height > 10) {
+    weights = weights.slice()
+    weights[5] += (2 - weights[5]) * Math.min(1, (height - 10) / 4)
+  }
+  let count = 1,
+    first = null,
+    forecast = 0,
+    searched = 0
+  const limit = Math.min(g.queue.length + 1, depth)
+  for (let d = 0; d < limit; d++) {
+    const out = layers[1 - (d % 2)],
+      parents = layers[d % 2]
+    let k = 0
+    for (let i = 0; i < count; i++) {
+      const p = parents[i]
+      const options = d === 0 ? placements(g) : previewMoves(p, g.queue[d - 1])
+      k = expand(
+        p,
+        options,
+        out,
+        k,
+        d === limit - 1 ? 1 : Math.min(width, beamWidth),
+        weights,
+        0.92 ** d,
+        d === 0,
+      )
+    }
+    if (!k) break
+    count = k
+    first = out[0].first
+    forecast = out[0].forecast
+    searched = d + 1
+  }
+  const scratch = g.board.slice()
+  const n = put(scratch, first.id, first.r, first.x, first.y)
+  return { ...first, features: features(scratch, n, g.combo), forecast, searched }
+}
+function play(seed, weights, limit = 300, beamWidth = width, depth = 4) {
+  const g = createGame(seed)
+  while (!g.over && g.placed < limit) {
+    const m = bestMove(g, weights, beamWidth, depth)
+    g.piece = m
+    lock(g)
+  }
+  return { score: g.score, lines: g.lines, placed: g.placed, over: g.over }
+}
+
+
+// The first eight factors use the same order as v2. The last three charge
+// for buried cells, lateral boundaries and height above the safety threshold.
+const families = [
+  { name: '平衡大师', weights: [-0.18, -14, -0.38, -0.36, -0.1, -12, 2.75, 2.2, -1.15, -0.33, -2.8] },
+  { name: '连消猎手', weights: [-0.15, -16, -0.45, -0.3, -0.1, -13, 2.8, 4, -1, -0.24, -3] },
+  { name: '低空防线', weights: [-0.2, -16, -0.55, -1, -0.2, -12, 3, 2, -1.6, -0.4, -4] },
+  { name: '缝隙修复师', weights: [-0.15, -20, -0.32, -0.25, -0.02, -13, 2.5, 1, -1.7, -0.42, -2.5] },
+  { name: '蓄力爆破', weights: [-0.2, -10, -0.4, -0.45, -0.01, -13, 3.4, 1, -1.1, -0.22, -2] },
+]
+const seeds = [8907, 25686, 71009, 95271, 4449]
+const offspring = 6
+const mean = (values) => values.reduce((a, b) => a + b, 0) / values.length
+function evaluate(id, weights) {
+  const scores = seeds.map((s) => play(s, weights).score)
+  return { id, weights, scores, avg: Math.round(mean(scores)) }
+}
+function initial() {
+  return families.map(({ weights }, id) => evaluate(id, weights)).sort((a, b) => b.avg - a.avg)
+}
+function mutate(parent, leader, index, rng) {
+  // Three local changes, two wider changes, and one blend with the leader.
+  const scale = index < 3 ? 0.12 : index < 5 ? 0.34 : 0.16
+  return parent.weights.map((value, k) => {
+    const reference = families[parent.id].weights[k]
+    const base = index === 5 ? value * 0.65 + leader.weights[k] * 0.35 : value
+    const range = Math.max(0.1, Math.abs(reference))
+    const radius = 0.5 * range
+    const next = base + (rng() + rng() - 1) * scale * range
+    const bounded = Math.max(reference - radius, Math.min(reference + radius, next))
+    return +(k === 6 || k === 7 ? Math.max(0.05, bounded) : Math.min(-0.01, bounded)).toFixed(3)
+  })
+}
+function trial(weights, suite, limit) {
+  const results = suite.map((s) => play(s, weights, limit))
+  const scores = results.map((r) => r.score)
+  return {
+    avg: mean(scores),
+    robust: mean(scores) * 0.8 + Math.min(...scores) * 0.2,
+    losses: results.filter((r) => r.over).length,
+  }
+}
+function drawSuite(rng, n, used) {
+  const suite = []
+  while (suite.length < n) {
+    const s = Math.floor(rng() * 4294967296)
+    if (used.has(s)) continue
+    used.add(s)
+    suite.push(s)
+  }
+  return suite
+}
+function evolve(pool, seed, report = () => {}) {
+  const rng = random(seed)
+  const used = new Set(seeds)
+  const screening = drawSuite(rng, 2, used)
+  const validation = drawSuite(rng, 5, used)
+  let done = 0
+  const total = pool.length * (offspring + 3)
+  const tick = (phase) => report(++done, total, phase)
+  const finalists = pool.map((parent) => {
+    let best = -Infinity,
+      weights
+    for (let i = 0; i < offspring; i++) {
+      const child = mutate(parent, pool[0], i, rng)
+      const score = trial(child, screening, 150)
+      if (score.robust > best) {
+        weights = child
+        best = score.robust
+      }
+      tick('初选')
+    }
+    return weights
+  })
+  return pool
+    .map((parent, i) => {
+      const challenger = finalists[i]
+      const base = trial(parent.weights, validation, 300)
+      tick('复赛')
+      const candidate = trial(challenger, validation, 300)
+      tick('复赛')
+      const canPromote =
+        candidate.avg > base.avg && candidate.robust > base.robust && candidate.losses <= base.losses
+      const next = canPromote ? evaluate(parent.id, challenger) : parent
+      tick('榜单复核')
+      return next.avg > parent.avg ? next : parent
+    })
+    .sort((a, b) => b.avg - a.avg)
+}
+
+// Retain a previously trained family if its re-scored version is stronger.
+// Adapt legacy single-step play preferences to the new planning scale.
+function requalify(oldPool, baseline) {
+  return baseline
+    .map((champ) => {
+      const old = oldPool.find((p) => p.id === champ.id)
+      const weights =
+        old.weights.length === 11
+          ? old.weights
+          : families[champ.id].weights.map((w, i) => {
+              if (i >= 8) return w
+              const delta = Math.min(0.3, Math.max(-0.3, (old.weights[i] - w) / (Math.abs(w) + 1)))
+              return w + Math.abs(w) * delta
+            })
+      const tested = evaluate(champ.id, weights)
+      return tested.avg > champ.avg ? tested : champ
+    })
+    .sort((a, b) => b.avg - a.avg)
+}
+
+const champions = [
+  {
+    id: 0,
+    weights: [-0.18, -14, -0.38, -0.36, -0.1, -12, 2.75, 2.2, -1.15, -0.33, -2.8],
+    scores: [25550, 24350, 21000, 25300, 21950],
+    avg: 23630,
+  },
+  {
+    id: 3,
+    weights: [-0.179, -14.278, -0.357, -0.327, -0.04, -11.922, 2.604, 1.342, -1.298, -0.436, -2.432],
+    scores: [23800, 23750, 23500, 24300, 22350],
+    avg: 23540,
+  },
+  {
+    id: 4,
+    weights: [-0.2, -10, -0.4, -0.45, -0.01, -13, 3.4, 1, -1.1, -0.22, -2],
+    scores: [22100, 25800, 21600, 22750, 23000],
+    avg: 23050,
+  },
+  {
+    id: 2,
+    weights: [-0.267, -18.005, -0.522, -0.944, -0.221, -11.303, 2.197, 2.416, -1.513, -0.352, -4.229],
+    scores: [23500, 23050, 21850, 24450, 21100],
+    avg: 22790,
+  },
+  {
+    id: 1,
+    weights: [-0.15, -16, -0.45, -0.3, -0.1, -13, 2.8, 4, -1, -0.24, -3],
+    scores: [21200, 22400, 24950, 22450, 21800],
+    avg: 22560,
+  },
+]
+
+
+const paths = {
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4 2.2c-1 .55-1.5.8-1.5 2.3M12 17h.01"/>',
+  volume: '<path d="M11 4 5.5 9H2v6h3.5l5.5 5zM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/>',
+  muted: '<path d="M11 4 5.5 9H2v6h3.5l5.5 5zM16 10l5 5m0-5-5 5"/>',
+  trophy: '<path d="M6 4h12v5a6 6 0 0 1-12 0V4Zm0 2H2v1c0 3 2 5 5 5m11-6h4v1c0 3-2 5-5 5m-5 3v5m-4 1h8"/>',
+  next: '<path d="m5 6 6 6-6 6m8-12 6 6-6 6"/>',
+  bot: '<rect x="3" y="7" width="18" height="13" rx="4"/><path d="M12 3v4M10 3h4M8 12v3m8-3v3M1 12v3m22-3v3"/>',
+  pad: '<path d="M8 6h8q4 0 5 5l1 6q0 4-4 2l-3-3H9l-3 3q-4 2-4-2l1-6q1-5 5-5ZM6 11h4m-2-2v4m7-1h.1m2-2h.1"/>',
+  play: '<path fill="currentColor" d="m6 4 13 8-13 8Z"/>',
+  pause: '<path d="M8 5v14M16 5v14" stroke-width="4"/>',
+  reset: '<path d="M3 11a9 9 0 1 1 2.3 7M3 4v7h7"/>',
+  brain:
+    '<path d="M9 18h6m-5 3h4M8.5 15C8 13 5 12 5 8a7 7 0 0 1 14 0c0 4-3 5-3.5 7M12 15v-4l-2-2m2 2 2-2"/>',
+  evolve: '<path d="M4 3c0 9 16 9 16 18M20 3c0 9-16 9-16 18M5 6h14M5 18h14M9 9h6m-6 6h6"/>',
+  x: '<path d="m6 6 12 12M18 6 6 18"/>',
+  right: '<path d="m9 6 6 6-6 6"/>',
+  left: '<path d="m15 6-6 6 6 6"/>',
+  down: '<path d="M6 9l6 6 6-6"/>',
+  slam: '<path d="M5 19h14M6 9l6 6 6-6M12 15V3"/>',
+  rank: '<path d="M3 20v-8h6v8H3Zm6 0V5h6v15H9Zm6 0V9h6v11h-6Z"/>',
+  speed: '<path d="M3 17a10 10 0 1 1 18 0M12 15l5-6"/><circle cx="12" cy="15" r="1.5"/>',
+  score: '<path d="m12 2 2.9 6.3 6.8.8-5 4.8 1.3 7-6-3.4L6 21l1.3-7-5-4.9 6.8-.8Z"/>',
+  rotate: '<path d="M21 11a9 9 0 1 0-2.3 7M21 4v7h-7"/>',
+  tune: '<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>',
+}
+function icon(name, size = 18) {
+  return (
+    '<svg width="' +
+    size +
+    '" height="' +
+    size +
+    '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    paths[name] +
+    '</svg>'
+  )
+}
+const sprites = [
+  [
+    '00001010000',
+    '00011111000',
+    '00111111100',
+    '01100000110',
+    '01102020110',
+    '01100000110',
+    '00111111100',
+    '00010001000',
+    '00110001100',
+  ],
+  [
+    '01000000010',
+    '00100000100',
+    '01111111110',
+    '11001110011',
+    '11001110011',
+    '11111111111',
+    '10111111101',
+    '10100000101',
+    '00011011000',
+  ],
+  [
+    '00000100000',
+    '00001110000',
+    '00111111100',
+    '01111111110',
+    '01100100110',
+    '01100100110',
+    '00111111100',
+    '01011011010',
+    '11000000011',
+  ],
+  [
+    '00000000000',
+    '00100000100',
+    '00111111100',
+    '01111111110',
+    '11001110011',
+    '11001110011',
+    '11111111111',
+    '00101110100',
+    '01100000110',
+  ],
+  [
+    '01000000010',
+    '01100000110',
+    '01111111110',
+    '11111111111',
+    '11001110011',
+    '11001110011',
+    '11111111111',
+    '10110101101',
+    '10010001001',
+  ],
+]
+const tones = ['#68d6ff', '#57edca', '#ff839d', '#ffca68', '#af96ff']
+function alien(id) {
+  let body = ''
+  sprites[id].forEach((row, y) =>
+    [...row].forEach((v, x) => {
+      if (v !== '0')
+        body +=
+          '<rect x="' +
+          x +
+          '" y="' +
+          y +
+          '" width="1" height="1" fill="' +
+          (v === '2' ? '#ffffff' : tones[id]) +
+          '"/>'
+    }),
+  )
+  return (
+    '<svg class="alien" aria-hidden="true" viewBox="0 0 11 9" shape-rendering="crispEdges">' +
+    body +
+    '</svg>'
+  )
+}
+const palette = [
+  '',
+  '#a184ff',
+  '#55dff5',
+  '#ffce54',
+  '#ff9057',
+  '#51e5ac',
+  '#fb6385',
+  '#588bff',
+  '#b480fc',
+  '#47c1ff',
+  '#f68fe4',
+  '#23d5ca',
+]
+function box(ctx, x, y, w, h, r, color) {
+  ctx.beginPath()
+  ctx.roundRect(x, y, w, h, r)
+  ctx.fillStyle = color
+  ctx.fill()
+}
+function brick(ctx, x, y, id, ghost = false) {
+  const color = palette[id]
+  if (ghost) {
+    box(ctx, x + 0.055, y + 0.055, 0.89, 0.89, 0.13, color + '18')
+    ctx.strokeStyle = color + 'bd'
+    ctx.lineWidth = 0.048
+    ctx.stroke()
+    return
+  }
+  box(ctx, x + 0.025, y + 0.025, 0.95, 0.95, 0.145, color)
+  box(ctx, x + 0.025, y + 0.025, 0.95, 0.95, 0.145, '#1608373a')
+  box(ctx, x + 0.03, y + 0.025, 0.94, 0.84, 0.14, color)
+  box(ctx, x + 0.075, y + 0.064, 0.85, 0.105, 0.055, '#ffffff53')
+  box(ctx, x + 0.12, y + 0.23, 0.76, 0.52, 0.08, '#ffffff0b')
+}
+function drawNext(canvas, queue) {
+  const c = canvas.getContext('2d')
+  c.clearRect(0, 0, canvas.width, canvas.height)
+  queue.forEach((id, i) => {
+    const s = shapes[id][0]
+    const unit = Math.min(41, 168 / s.w, 125 / s.h)
+    c.save()
+    c.translate(105 + 210 * i - (unit * s.w) / 2, 70 - (unit * s.h) / 2)
+    c.scale(unit, unit)
+    for (const [x, y] of s.cells) brick(c, x, y, id + 1)
+    c.restore()
+  })
+}
+class Board {
+  constructor(canvas) {
+    this.canvas = canvas
+    this.ctx = canvas.getContext('2d')
+    this.fx = []
+    this.last = 0
+  }
+  burst(rows, gain) {
+    const start = performance.now()
+    for (const y of rows) {
+      this.fx.push({ type: 'flash', start, y })
+      for (let k = 0; k < 24; k++)
+        this.fx.push({
+          type: 'bit',
+          start,
+          x: k / 2,
+          y: y + 0.5,
+          dx: Math.random() * 3 - 1.5,
+          dy: -Math.random() * 4,
+          color: palette[1 + (k % 10)],
+        })
+    }
+    if (gain) this.fx.push({ type: 'text', start, y: Math.min(...rows), gain })
+  }
+  draw(g, p, target, now) {
+    const c = this.ctx,
+      u = this.canvas.width / W
+    c.setTransform(u, 0, 0, u, 0, 0)
+    c.clearRect(0, 0, W, H)
+    c.beginPath()
+    for (let i = 1; i < W; i++) {
+      c.moveTo(i, 0)
+      c.lineTo(i, H)
+    }
+    for (let j = 1; j < H; j++) {
+      c.moveTo(0, j)
+      c.lineTo(W, j)
+    }
+    c.strokeStyle = '#848fcb21'
+    c.lineWidth = 0.029
+    c.stroke()
+    g.board.forEach((id, k) => {
+      if (id) brick(c, k % W, Math.floor(k / W), id)
+    })
+    if (!g.over) {
+      const dest = target || { ...g.piece, y: dropY(g.board, g.piece.id, g.piece.r, g.piece.x, g.piece.y) }
+      if (!target || p.y < dest.y - 0.2) {
+        for (const [x, y] of shapes[dest.id][dest.r].cells)
+          brick(c, dest.x + x, dest.y + y, dest.id + 1, true)
+      }
+      c.save()
+      c.shadowColor = palette[p.id + 1] + '72'
+      c.shadowBlur = u * 0.42
+      for (const [x, y] of shapes[p.id][p.r].cells) brick(c, p.x + x, p.y + y, p.id + 1)
+      c.restore()
+    }
+    this.fx = this.fx.filter((f) => {
+      const t = (now - f.start) / 630
+      if (t >= 1) return false
+      c.save()
+      c.globalAlpha = 1 - t
+      if (f.type === 'bit') box(c, f.x + f.dx * t, f.y + f.dy * t + 2 * t * t, 0.12, 0.12, 0.025, f.color)
+      if (f.type === 'flash' && t < 0.33) {
+        c.globalAlpha = 1 - t * 3
+        box(c, 0, f.y, W, 1, 0.05, '#fff')
+      }
+      if (f.type === 'text') {
+        c.font = 'bold .84px monospace'
+        c.textAlign = 'center'
+        c.lineWidth = 0.11
+        c.strokeStyle = '#27194f'
+        c.fillStyle = '#fff'
+        const y = Math.max(2, f.y - 1) - t * 1.5
+        c.strokeText('+' + f.gain, W / 2, y)
+        c.fillText('+' + f.gain, W / 2, y)
+      }
+      c.restore()
+      return true
+    })
+  }
+}
+
+
+
+
+
+const $ = (s) => document.querySelector(s)
+const $$ = (s) => [...document.querySelectorAll(s)]
+const fmt = (n) => n.toLocaleString('en-US')
+const seed = () => Math.floor(Math.random() * 4294967296)
+const storage = 'blocklab-v3'
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+let pool = champions,
+  gen = 4,
+  record = 0,
+  selected = pool[0].id,
+  speed = 1,
+  autoEvolve = true,
+  history = [],
+  sound = false
+let mode = 'auto',
+  status = 'ready',
+  g = createGame(seed()),
+  target = null,
+  elapsed = 0,
+  delay = 0,
+  last = 0,
+  training = false
+let timer,
+  toastTimer,
+  audio,
+  canSave = true,
+  trainer = null,
+  cancelTraining = null
+const view = new Board($('#field')),
+  dialog = $('#dialog')
+function load() {
+  try {
+    const data = localStorage.getItem(storage)
+    const saved = JSON.parse(
+      data ?? localStorage.getItem('blocklab-v2') ?? localStorage.getItem('blocklab-v1'),
+    )
+    if (!saved || saved.pool?.length !== 5) return
+    if (
+      new Set(saved.pool.map((p) => p.id)).size !== 5 ||
+      !saved.pool.every(
+        (p) =>
+          Number.isInteger(p.id) &&
+          families[p.id] &&
+          p.weights?.length === (data ? 11 : 8) &&
+          p.weights.every(Number.isFinite) &&
+          Number.isFinite(p.avg) &&
+          p.scores?.length === 5 &&
+          p.scores.every(Number.isFinite),
+      )
+    )
+      return
+    pool = data ? saved.pool : requalify(saved.pool, champions)
+    gen = Number(saved.gen) || 4
+    record = Number(saved.record) || 0
+    selected = pool.some((p) => p.id === saved.selected) ? saved.selected : pool[0].id
+    if ([1, 2, 5, 10, 50].includes(saved.speed)) speed = saved.speed
+    autoEvolve = !!saved.autoEvolve
+    history = (data && Array.isArray(saved.history) ? saved.history : [])
+      .filter((h) => [h.gen, h.before, h.after, h.wins].every(Number.isFinite))
+      .slice(0, 6)
+    if (!data) save()
+  } catch {
+    canSave = false
+  }
+}
+function save() {
+  try {
+    localStorage.setItem(
+      storage,
+      JSON.stringify({ pool, gen, record, selected, speed, autoEvolve, history }),
+    )
+  } catch {
+    if (canSave) toast('无法使用本地存储，当前进度只在本页有效。')
+    canSave = false
+  }
+}
+load()
+const current = () => pool.find((p) => p.id === selected)
+const label = (id) => families[id].name
+const descriptions = [
+  '同时照顾地形高度和连续消行，尽量让下一块也有平整的落点。',
+  '当上一块已经消行时，优先寻找能延续连消的落点，争取额外加分。',
+  '对高列施加更大的扣分，优先留出安全空间，减少堆到顶部的风险。',
+  '优先避免把空格封在下方，再填平相邻列的高度差，减少难以填补的缝隙。',
+  '允许暂时留下接近填满的行，等待合适的方块一次消除多行，赚取更高分。',
+]
+const metrics = [
+  '总高度',
+  '被封住的空格',
+  '相邻列高度差',
+  '最高列',
+  '深井深度',
+  '本次消行数',
+  '多行奖励',
+  '连续消行',
+  '空洞上方的方格',
+  '横向空实交界',
+  '超高风险',
+]
+function toast(text) {
+  clearTimeout(toastTimer)
+  $('#toast').textContent = text
+  $('#toast').hidden = false
+  toastTimer = setTimeout(() => ($('#toast').hidden = true), 2600)
+}
+function beep(freq = 280, duration = 0.075) {
+  if (!sound || !audio) return
+  const osc = audio.createOscillator(),
+    gain = audio.createGain()
+  osc.type = 'triangle'
+  osc.frequency.value = freq
+  gain.gain.setValueAtTime(0.09, audio.currentTime)
+  gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + duration)
+  osc.connect(gain).connect(audio.destination)
+  osc.start()
+  osc.stop(audio.currentTime + duration)
+}
+function soundButton() {
+  $('#sound').innerHTML = icon(sound ? 'volume' : 'muted', 20)
+  $('#sound').title = sound ? '关闭音效' : '开启音效'
+  $('#sound').setAttribute('aria-label', $('#sound').title)
+}
+function score() {
+  $('#score').innerHTML =
+    '<span>' + '0'.repeat(Math.max(0, 6 - String(g.score).length)) + '</span>' + g.score
+  $('#lines').textContent = g.lines
+  $('#level').textContent = level(g)
+  $('#record').textContent = fmt(record)
+  drawNext($('#queue'), g.queue)
+}
+function updatePilot() {
+  const auto = mode === 'auto'
+  const state = {
+    ready: '待开始',
+    playing: '运行中',
+    paused: '已暂停',
+    over: '已结束',
+    training: '进化中',
+  }[status]
+  const panel = $('#pilot')
+  panel.dataset.status = status
+  panel.innerHTML =
+    (auto ? alien(selected) : icon('pad', 24)) +
+    '<span>' +
+    (auto ? '当前策略' : '操作模式') +
+    '</span>' +
+    '<strong>' +
+    (auto ? label(selected) : '手动操作') +
+    '</strong>' +
+    '<small>' +
+    state +
+    '</small>'
+  for (const button of $$('.strategy')) {
+    button.setAttribute('aria-pressed', String(auto && +button.dataset.strategy === selected))
+    button.disabled = training
+  }
+}
+function ranking() {
+  $('#generation').textContent = '第 ' + gen + ' 代'
+  $('#list').innerHTML = pool
+    .map(
+      ({ id, avg }, i) =>
+        '<button class="strategy" aria-pressed="' +
+        (selected === id) +
+        '" data-strategy="' +
+        id +
+        '"><span class="rank-num">' +
+        String(i + 1).padStart(2, '0') +
+        '</span><span class="strat-name">' +
+        alien(id) +
+        label(id) +
+        '</span><span class="average">' +
+        fmt(avg) +
+        '</span></button>',
+    )
+    .join('')
+  $('#description').innerHTML = '<strong>' + label(selected) + '</strong> · ' + descriptions[selected]
+  $('#evolve').setAttribute('aria-checked', String(autoEvolve))
+  updatePilot()
+}
+function controls() {
+  updatePilot()
+  const playing = status === 'playing'
+  $('#run').innerHTML =
+    icon(playing ? 'pause' : 'play', 19) +
+    (playing
+      ? '暂停'
+      : status === 'paused'
+        ? '继续运行'
+        : status === 'over'
+          ? '再来一局'
+          : mode === 'auto'
+            ? '开始运行'
+            : '开始游戏')
+  for (const b of $$('[data-mode]')) b.setAttribute('aria-pressed', String(mode === b.dataset.mode))
+  for (const b of $$('[data-speed]')) b.setAttribute('aria-pressed', String(speed === +b.dataset.speed))
+  $('#speed-controls').hidden = mode === 'manual'
+  $('#keys').hidden = mode === 'auto'
+  $('.touch').hidden = mode === 'auto'
+  $('#horizon').hidden = mode === 'manual'
+  $('#batch').disabled = training
+  $('#train').disabled = training
+  $('#run').disabled = training
+  $('#reset').disabled = training
+}
+function overlay(html = '') {
+  $('#overlay').hidden = !html
+  $('#overlay').innerHTML = html
+}
+const overlayButton = (a, text) => '<button class="primary" data-action="' + a + '">' + text + '</button>'
+function gameOver(note = '') {
+  overlay(
+    '<h2>本局结束</h2><p>得分 ' +
+      fmt(g.score) +
+      '　消除 ' +
+      g.lines +
+      ' 行<br>' +
+      note +
+      '</p>' +
+      overlayButton('run', '再来一局'),
+  )
+}
+function reset(start = false) {
+  clearTimeout(timer)
+  target = null
+  elapsed = 0
+  delay = 0
+  view.fx = []
+  g = createGame(seed())
+  status = start ? 'playing' : 'ready'
+  overlay()
+  score()
+  controls()
+  paint(performance.now())
+}
+function pause() {
+  if (status !== 'playing') return
+  status = 'paused'
+  overlay('<h2>已暂停</h2>' + overlayButton('run', '继续运行'))
+  controls()
+}
+function toggle() {
+  if (training) return
+  if (status === 'over') {
+    reset(true)
+    return
+  }
+  if (status === 'playing') {
+    pause()
+    return
+  }
+  status = 'playing'
+  overlay()
+  controls()
+}
+function switchMode(nextMode) {
+  if (mode === nextMode || training) return
+  clearTimeout(timer)
+  if (status === 'over') gameOver()
+  mode = nextMode
+  target = null
+  elapsed = 0
+  if (mode === 'manual') pause()
+  controls()
+  paint(performance.now())
+}
+function choose(id) {
+  if (training) return
+  selected = id
+  if (mode !== 'auto') switchMode('auto')
+  target = null
+  elapsed = 0
+  ranking()
+  save()
+  paint(performance.now())
+}
+function dialogOpen(title, html) {
+  if (status === 'playing') pause()
+  if (status === 'over') {
+    clearTimeout(timer)
+    if (!training) gameOver()
+  }
+  dialog.innerHTML =
+    '<div class="modal-head"><h2 id="title">' +
+    title +
+    '</h2><button aria-label="关闭" data-action="close">' +
+    icon('x', 21) +
+    '</button></div>' +
+    html
+  dialog.showModal()
+  dialog.scrollTop = 0
+}
+function help() {
+  dialogOpen(
+    '玩法说明',
+    '<h3>落块与消行</h3><p>每局从相同的彩色底盘开始。填满 12 格即可消除一行。一次消除 1 到 5 行分别得 100、300、600、1,000、1,500 分。连续消行时，每多一块再加 50 分。</p>' +
+      '<h3>自动与手动</h3><p>选中排行榜中的策略，再点“开始运行”。运行中可切换策略和速度。手动时用 ← → 移动、↑ 旋转、↓ 加速、空格直接落底，P 暂停或继续。手机可用棋盘下的按键。</p>' +
+      '<h3>升级与结束</h3><p>每放置 25 块提升一级。手动模式下方块会随等级加速下落。新方块无法进入棋盘时，本局结束。</p>' +
+      '<h3>策略进化</h3><p>每次合并考虑当前块和接下来的三块。每代训练 30 个变体，用新序列初选、复赛，再核对榜单均分。点击代数查看细则。自动模式失败后可自动训练并继续下一局，手动模式失败后可训练并等待重开。训练分和实际游戏最高分分开记录。</p>',
+  )
+}
+function explainMove(weights) {
+  if (g.over) return ''
+  const m = bestMove(g, weights)
+  const now = features(g.board, 0, 0)
+  const delta = m.features[1] - now[1]
+  const height = m.features[3] - now[3]
+  const holes =
+    delta === 0 ? '空洞数量不变' : delta > 0 ? '新增 ' + delta + ' 个空洞' : '减少 ' + -delta + ' 个空洞'
+  const peak =
+    height === 0
+      ? '最高列不变'
+      : height > 0
+        ? '最高列升高 ' + height + ' 格'
+        : '最高列降低 ' + -height + ' 格'
+  return (
+    '<h3>当前方块的推荐落点</h3><p>顺时针旋转 ' +
+    m.t * 90 +
+    '°，让最左一格落在第 ' +
+    (m.x + 1) +
+    ' 列。预计消除 ' +
+    m.features[5] +
+    ' 行，' +
+    holes +
+    '，' +
+    peak +
+    '。按当前方案放完 ' +
+    m.searched +
+    ' 块预计共得 ' +
+    fmt(m.forecast) +
+    ' 分，每次落块后会重新规划。</p>'
+  )
+}
+function details() {
+  const p = current()
+  dialogOpen(
+    label(p.id) + ' · 策略权重',
+    '<p>' +
+      descriptions[p.id] +
+      '</p>' +
+      explainMove(p.weights) +
+      '<p>每次最多预判 4 块，每层保留评分最高的 9 种走法。最后按地形和累计消行奖励选落点。下表是基础权重，正值鼓励，负值抑制。</p>' +
+      p.weights
+        .map(
+          (v, i) =>
+            '<div class="weight">' +
+            metrics[i] +
+            '<code class="' +
+            (v > 0 ? 'pos' : '') +
+            '">' +
+            (v > 0 ? '+' : '') +
+            v.toFixed(3) +
+            '</code></div>',
+        )
+        .join('') +
+      '<p>多行奖励 = 消行数 ×（消行数 − 1）。高度超过 10 格后，超高部分按平方扣分，并逐步提高消行权重，到 14 格时升至 +2，优先脱险。</p>' +
+      '<h3>五局测试均分 ' +
+      fmt(p.avg) +
+      '</h3><p>' +
+      p.scores.map(fmt).join(' · ') +
+      '</p>',
+  )
+}
+function generation() {
+  dialogOpen(
+    '进化记录 · 第 ' + gen + ' 代',
+    '<p>每代为每种策略生成 6 个变体，包括小幅调整、大幅调整和与榜首混合，共 30 个。初选使用 2 局新序列，每局 150 块。每种策略选出 1 个挑战者。</p><p>复赛再抽 5 局，每局最多 300 块。挑战者的均分和稳定性评分（80% 均分加 20% 最低分）都要提高，失败局数不能增加。最后还要超过原版在固定 5 局榜单中的均分才能晋级。</p>' +
+      '<h3>最近六代的榜首均分</h3>' +
+      (history.length
+        ? history
+            .map(
+              (h) =>
+                '<div class="split"><span>第 ' +
+                h.gen +
+                ' 代</span><b>' +
+                fmt(h.before) +
+                ' → ' +
+                fmt(h.after) +
+                '</b><span>' +
+                h.wins +
+                ' 项提升</span></div>',
+            )
+            .join('')
+        : '<p>还没有新的进化记录。可以训练 1 代或连续训练 5 代。</p>') +
+      '<p>策略、成绩和进化记录保存在当前浏览器中。</p>',
+  )
+}
+function makeWorker() {
+  const url=URL.createObjectURL(new Blob(["// Each filled cell is a colour index. Coordinates grow from the top left.\nconst W = 12,\n  H = 18\nconst forms = [\n  ['111', '010', '010'],\n  ['111'],\n  ['11', '11'],\n  ['100', '111'],\n  ['110', '011'],\n  ['011', '110'],\n  ['010', '111', '010'],\n  ['11', '11', '10'],\n  ['10', '11'],\n  ['11111'],\n  ['001', '001', '111'],\n]\nconst shapes = forms.map((rows) => {\n  const rotations = []\n  for (let i = 0; i < 4; i++) {\n    const cells = []\n    rows.forEach((row, y) =>\n      [...row].forEach((c, x) => {\n        if (c === '1') cells.push([x, y])\n      }),\n    )\n    const w = rows[0].length,\n      h = rows.length\n    if (!rotations.some((r) => r.key === rows.join('/')))\n      rotations.push({ w, h, cells, key: rows.join('/') })\n    rows = Array.from({ length: w }, (_, x) =>\n      rows\n        .map((row) => row[x])\n        .reverse()\n        .join(''),\n    )\n  }\n  return rotations\n})\nfunction random(seed) {\n  let x = seed >>> 0\n  return () => {\n    x = (Math.imul(x, 1664525) + 1013904223) >>> 0\n    return x / 4294967296\n  }\n}\nfunction opening() {\n  const board = new Uint8Array(W * H)\n  const rows = [\n    '000000000000',\n    '000000000000',\n    '030000000000',\n    '330000000077',\n    '322200005577',\n    '664000855990',\n    '064411888999',\n    '044411084444',\n  ]\n  rows.forEach((row, j) => [...row].forEach((c, x) => (board[(H - rows.length + j) * W + x] = Number(c))))\n  return board\n}\nfunction createGame(seed) {\n  const rng = random(seed)\n  const game = {\n    seed,\n    rng,\n    board: opening(),\n    bag: [],\n    queue: [0, 1, 2, 3],\n    lines: 0,\n    score: 0,\n    placed: 0,\n    combo: 0,\n    over: false,\n  }\n  spawn(game)\n  return game\n}\nfunction spawn(g) {\n  while (g.queue.length < 4) {\n    if (!g.bag.length) {\n      g.bag = shapes.map((_, i) => i)\n      for (let i = g.bag.length - 1; i > 0; i--) {\n        const j = Math.floor(g.rng() * (i + 1))\n        ;[g.bag[i], g.bag[j]] = [g.bag[j], g.bag[i]]\n      }\n    }\n    g.queue.push(g.bag.pop())\n  }\n  const id = g.queue.shift()\n  g.piece = { id, r: 0, x: Math.floor((W - shapes[id][0].w) / 2), y: 0 }\n  if (!fits(g.board, id, 0, g.piece.x, 0)) g.over = true\n}\nfunction fits(board, id, r, x, y) {\n  const s = shapes[id][r]\n  if (y < 0 || x < 0 || x + s.w > W || y + s.h > H) return false\n  for (const [dx, dy] of s.cells) if (board[(y + dy) * W + x + dx]) return false\n  return true\n}\nfunction dropY(board, id, r, x, y = 0) {\n  while (fits(board, id, r, x, y + 1)) y++\n  return y\n}\nfunction slide(g, dx, dy) {\n  const p = g.piece\n  if (g.over || !fits(g.board, p.id, p.r, p.x + dx, p.y + dy)) return false\n  p.x += dx\n  p.y += dy\n  return true\n}\nfunction rotate(g) {\n  const p = g.piece,\n    r = (p.r + 1) % shapes[p.id].length\n  for (const dx of [0, -1, 1, -2, 2]) {\n    if (!g.over && fits(g.board, p.id, r, p.x + dx, p.y)) {\n      p.r = r\n      p.x += dx\n      return true\n    }\n  }\n  return false\n}\nfunction put(board, id, r, x, y, rows) {\n  const shape = shapes[id][r]\n  for (const [dx, dy] of shape.cells) board[(y + dy) * W + x + dx] = id + 1\n  let cleared = 0\n  for (let j = y; j < y + shape.h; j++) {\n    let k = j * W,\n      end = k + W\n    while (k < end && board[k]) k++\n    if (k !== end) continue\n    rows?.push(j)\n    cleared++\n    board.copyWithin(W, 0, j * W)\n    board.fill(0, 0, W)\n  }\n  return cleared\n}\nconst level = (g) => 1 + Math.floor(g.placed / 25)\nfunction points(n, combo) {\n  return n ? 50 * n * (n + 1) + 50 * combo : 0\n}\nfunction lock(g) {\n  if (g.over) return\n  const p = g.piece,\n    rows = []\n  p.y = dropY(g.board, p.id, p.r, p.x, p.y)\n  const count = put(g.board, p.id, p.r, p.x, p.y, rows)\n  const gain = points(count, g.combo)\n  g.combo = count ? g.combo + 1 : 0\n  g.score += gain\n  g.lines += count\n  g.placed++\n  spawn(g)\n  return { rows, gain }\n}\n\n// Legal straight drops only. A path to each position must exist at the current\n// height. This also allows the AI to take over partway through a manual turn.\nfunction placements(g) {\n  const p = g.piece,\n    options = []\n  let x = p.x\n  for (let t = 0; t < shapes[p.id].length; t++) {\n    const r = (p.r + t) % shapes[p.id].length\n    if (t) {\n      const dx = [0, -1, 1, -2, 2].find((d) => fits(g.board, p.id, r, x + d, p.y))\n      if (dx === undefined) break\n      x += dx\n    }\n    let l = x\n    while (fits(g.board, p.id, r, l - 1, p.y)) l--\n    for (let i = l; fits(g.board, p.id, r, i, p.y); i++) {\n      options.push({ id: p.id, x: i, y: dropY(g.board, p.id, r, i, p.y), r, t, origin: x })\n    }\n  }\n  return options\n}\n// Features: summed heights, enclosed gaps, unevenness, tallest stack,\n// deep wells, linear line reward, multiple-line reward, combo continuation.\nfunction features(board, n, combo) {\n  let sum = 0,\n    holes = 0,\n    rough = 0,\n    peak = 0,\n    wells = 0,\n    last = H,\n    before = H\n  for (let x = 0; x < W; x++) {\n    let j = 0\n    while (j < H && !board[j * W + x]) j++\n    const height = H - j\n    for (j++; j < H; j++) if (!board[j * W + x]) holes++\n    if (x) {\n      rough += Math.abs(height - last)\n      wells += Math.max(0, Math.min(before, height) - last - 1)\n    }\n    sum += height\n    peak = Math.max(peak, height)\n    before = last\n    last = height\n  }\n  wells += Math.max(0, before - last - 1)\n  return [sum, holes, rough, peak, wells, n, n * (n - 1), n ? Math.min(combo, 3) : 0]\n}\n// The visible queue is the entire information horizon. For an unobstructed\n// spawn, all straight drops are reachable. Near the ceiling we replay kicks\n// and horizontal reachability with the same code as the interactive board.\nconst masks = shapes.map((all) =>\n  all.map((s) => {\n    const bits = new Int32Array(s.w),\n      base = new Int32Array(s.w).fill(H)\n    for (const [x, y] of s.cells) {\n      const z = s.h - y - 1\n      bits[x] |= 1 << z\n      base[x] = Math.min(base[x], z)\n    }\n    return { bits, base }\n  }),\n)\nconst openDrops = shapes.map((all, id) =>\n  all.flatMap((s, r) => Array.from({ length: W - s.w + 1 }, (_, x) => ({ id, r, t: r, x }))),\n)\nfunction previewMoves(parent, id) {\n  if (parent.peak <= H - 5) return openDrops[id]\n  const board = new Uint8Array(W * H)\n  for (let x = 0; x < W; x++)\n    for (let y = 0; y < H; y++) board[y * W + x] = (parent.cols[x] >>> (H - y - 1)) & 1\n  const x = Math.floor((W - shapes[id][0].w) / 2)\n  if (!fits(board, id, 0, x, 0)) return []\n  return placements({ board, piece: { x, y: 0, r: 0, id } })\n}\nconst pop = new Uint8Array(1 << H)\nfor (let i = 1; i < pop.length; i++) pop[i] = pop[i >>> 1] + (i & 1)\nfunction beamNode() {\n  return { cols: new Int32Array(W), value: 0, combo: 0, bonus: 0, first: null, peak: 0, forecast: 0 }\n}\nconst width = 9\nfunction layer() {\n  return Array.from({ length: width }, beamNode)\n}\nconst layers = [layer(), layer()]\nconst testCols = new Int32Array(W)\nfunction expand(parent, candidates, out, count, capacity, weights, discount, firstLayer) {\n  const cols = parent.cols\n  for (const move of candidates) {\n    const { x, id, r } = move\n    const { bits, base } = masks[id][r]\n    let bottom = 0\n    if (move.y !== undefined) bottom = H - move.y - shapes[id][r].h\n    else\n      for (let i = 0; i < bits.length; i++)\n        bottom = Math.max(bottom, 32 - Math.clz32(cols[x + i]) - base[i])\n    testCols.set(cols)\n    for (let i = 0; i < bits.length; i++) testCols[x + i] |= bits[i] << bottom\n    let full = testCols[0]\n    for (let i = 1; i < W && full; i++) full &= testCols[i]\n    const n = pop[full]\n    while (full) {\n      const bit = 1 << (31 - Math.clz32(full))\n      const low = bit - 1\n      for (let i = 0; i < W; i++) testCols[i] = (testCols[i] & low) | ((testCols[i] >>> 1) & ~low)\n      full ^= bit\n    }\n    let total = 0,\n      holes = 0,\n      rough = 0,\n      peak = 0,\n      wells = 0,\n      buried = 0,\n      edges = 0,\n      last = H,\n      prev = H\n    for (let i = 0; i < W; i++) {\n      const c = testCols[i],\n        h = 32 - Math.clz32(c),\n        gaps = h - pop[c]\n      total += h\n      holes += gaps\n      if (gaps) {\n        // Count solid cells above the lowest empty cell.\n        const low = ~c & (c + 1)\n        buried += pop[c & -low]\n      }\n      if (i) {\n        rough += Math.abs(h - last)\n        wells += Math.max(0, Math.min(prev, h) - last - 1)\n        edges += pop[c ^ testCols[i - 1]]\n      }\n      peak = Math.max(peak, h)\n      prev = last\n      last = h\n    }\n    wells += Math.max(0, prev - last - 1)\n    const danger = Math.max(0, peak - 10)\n    const bonus =\n      parent.bonus +\n      discount *\n        (weights[5] * n + weights[6] * n * (n - 1) + weights[7] * (n ? Math.min(3, parent.combo) : 0))\n    // Board shape is a terminal cost. Rewards accumulate only when a move\n    // scores; doing nothing cannot repeatedly earn the same position value.\n    const value =\n      bonus +\n      weights[0] * total +\n      weights[1] * holes +\n      weights[2] * rough +\n      weights[3] * peak +\n      weights[4] * wells +\n      weights[8] * buried +\n      weights[9] * edges +\n      weights[10] * danger * danger\n    if (count === capacity && value <= out[count - 1].value) continue\n    let k = Math.min(count, capacity - 1)\n    const dst = out[k]\n    while (k > 0 && out[k - 1].value < value) {\n      out[k] = out[k - 1]\n      k--\n    }\n    out[k] = dst\n    dst.value = value\n    dst.cols.set(testCols)\n    dst.bonus = bonus\n    dst.peak = peak\n    dst.combo = n ? parent.combo + 1 : 0\n    dst.first = firstLayer ? move : parent.first\n    dst.forecast = parent.forecast + points(n, parent.combo)\n    if (count < capacity) count++\n  }\n  return count\n}\nfunction bestMove(g, weights, beamWidth = width, depth = 4) {\n  if (g.over) return null\n  const root = layers[0][0]\n  root.cols.fill(0)\n  root.combo = g.combo\n  root.bonus = 0\n  root.forecast = 0\n  for (let j = 0; j < g.board.length; j++)\n    if (g.board[j]) root.cols[j % W] |= 1 << (H - 1 - Math.floor(j / W))\n  // As the stack rises, relax the cost of a single clear for all plans\n  // under comparison. At 14 rows it becomes an immediate positive reward.\n  let height = 0\n  for (const c of root.cols) height = Math.max(height, 32 - Math.clz32(c))\n  if (height > 10) {\n    weights = weights.slice()\n    weights[5] += (2 - weights[5]) * Math.min(1, (height - 10) / 4)\n  }\n  let count = 1,\n    first = null,\n    forecast = 0,\n    searched = 0\n  const limit = Math.min(g.queue.length + 1, depth)\n  for (let d = 0; d < limit; d++) {\n    const out = layers[1 - (d % 2)],\n      parents = layers[d % 2]\n    let k = 0\n    for (let i = 0; i < count; i++) {\n      const p = parents[i]\n      const options = d === 0 ? placements(g) : previewMoves(p, g.queue[d - 1])\n      k = expand(\n        p,\n        options,\n        out,\n        k,\n        d === limit - 1 ? 1 : Math.min(width, beamWidth),\n        weights,\n        0.92 ** d,\n        d === 0,\n      )\n    }\n    if (!k) break\n    count = k\n    first = out[0].first\n    forecast = out[0].forecast\n    searched = d + 1\n  }\n  const scratch = g.board.slice()\n  const n = put(scratch, first.id, first.r, first.x, first.y)\n  return { ...first, features: features(scratch, n, g.combo), forecast, searched }\n}\nfunction play(seed, weights, limit = 300, beamWidth = width, depth = 4) {\n  const g = createGame(seed)\n  while (!g.over && g.placed < limit) {\n    const m = bestMove(g, weights, beamWidth, depth)\n    g.piece = m\n    lock(g)\n  }\n  return { score: g.score, lines: g.lines, placed: g.placed, over: g.over }\n}\n\n\n// The first eight factors use the same order as v2. The last three charge\n// for buried cells, lateral boundaries and height above the safety threshold.\nconst families = [\n  { name: '平衡大师', weights: [-0.18, -14, -0.38, -0.36, -0.1, -12, 2.75, 2.2, -1.15, -0.33, -2.8] },\n  { name: '连消猎手', weights: [-0.15, -16, -0.45, -0.3, -0.1, -13, 2.8, 4, -1, -0.24, -3] },\n  { name: '低空防线', weights: [-0.2, -16, -0.55, -1, -0.2, -12, 3, 2, -1.6, -0.4, -4] },\n  { name: '缝隙修复师', weights: [-0.15, -20, -0.32, -0.25, -0.02, -13, 2.5, 1, -1.7, -0.42, -2.5] },\n  { name: '蓄力爆破', weights: [-0.2, -10, -0.4, -0.45, -0.01, -13, 3.4, 1, -1.1, -0.22, -2] },\n]\nconst seeds = [8907, 25686, 71009, 95271, 4449]\nconst offspring = 6\nconst mean = (values) => values.reduce((a, b) => a + b, 0) / values.length\nfunction evaluate(id, weights) {\n  const scores = seeds.map((s) => play(s, weights).score)\n  return { id, weights, scores, avg: Math.round(mean(scores)) }\n}\nfunction initial() {\n  return families.map(({ weights }, id) => evaluate(id, weights)).sort((a, b) => b.avg - a.avg)\n}\nfunction mutate(parent, leader, index, rng) {\n  // Three local changes, two wider changes, and one blend with the leader.\n  const scale = index < 3 ? 0.12 : index < 5 ? 0.34 : 0.16\n  return parent.weights.map((value, k) => {\n    const reference = families[parent.id].weights[k]\n    const base = index === 5 ? value * 0.65 + leader.weights[k] * 0.35 : value\n    const range = Math.max(0.1, Math.abs(reference))\n    const radius = 0.5 * range\n    const next = base + (rng() + rng() - 1) * scale * range\n    const bounded = Math.max(reference - radius, Math.min(reference + radius, next))\n    return +(k === 6 || k === 7 ? Math.max(0.05, bounded) : Math.min(-0.01, bounded)).toFixed(3)\n  })\n}\nfunction trial(weights, suite, limit) {\n  const results = suite.map((s) => play(s, weights, limit))\n  const scores = results.map((r) => r.score)\n  return {\n    avg: mean(scores),\n    robust: mean(scores) * 0.8 + Math.min(...scores) * 0.2,\n    losses: results.filter((r) => r.over).length,\n  }\n}\nfunction drawSuite(rng, n, used) {\n  const suite = []\n  while (suite.length < n) {\n    const s = Math.floor(rng() * 4294967296)\n    if (used.has(s)) continue\n    used.add(s)\n    suite.push(s)\n  }\n  return suite\n}\nfunction evolve(pool, seed, report = () => {}) {\n  const rng = random(seed)\n  const used = new Set(seeds)\n  const screening = drawSuite(rng, 2, used)\n  const validation = drawSuite(rng, 5, used)\n  let done = 0\n  const total = pool.length * (offspring + 3)\n  const tick = (phase) => report(++done, total, phase)\n  const finalists = pool.map((parent) => {\n    let best = -Infinity,\n      weights\n    for (let i = 0; i < offspring; i++) {\n      const child = mutate(parent, pool[0], i, rng)\n      const score = trial(child, screening, 150)\n      if (score.robust > best) {\n        weights = child\n        best = score.robust\n      }\n      tick('初选')\n    }\n    return weights\n  })\n  return pool\n    .map((parent, i) => {\n      const challenger = finalists[i]\n      const base = trial(parent.weights, validation, 300)\n      tick('复赛')\n      const candidate = trial(challenger, validation, 300)\n      tick('复赛')\n      const canPromote =\n        candidate.avg > base.avg && candidate.robust > base.robust && candidate.losses <= base.losses\n      const next = canPromote ? evaluate(parent.id, challenger) : parent\n      tick('榜单复核')\n      return next.avg > parent.avg ? next : parent\n    })\n    .sort((a, b) => b.avg - a.avg)\n}\n\n// Retain a previously trained family if its re-scored version is stronger.\n// Adapt legacy single-step play preferences to the new planning scale.\nfunction requalify(oldPool, baseline) {\n  return baseline\n    .map((champ) => {\n      const old = oldPool.find((p) => p.id === champ.id)\n      const weights =\n        old.weights.length === 11\n          ? old.weights\n          : families[champ.id].weights.map((w, i) => {\n              if (i >= 8) return w\n              const delta = Math.min(0.3, Math.max(-0.3, (old.weights[i] - w) / (Math.abs(w) + 1)))\n              return w + Math.abs(w) * delta\n            })\n      const tested = evaluate(champ.id, weights)\n      return tested.avg > champ.avg ? tested : champ\n    })\n    .sort((a, b) => b.avg - a.avg)\n}\n\n\nself.onmessage = ({ data }) => {\n  const pool = evolve(data.pool, data.seed, (done, total, phase) =>\n    self.postMessage({ done, total, phase }),\n  )\n  self.postMessage({ pool })\n}\n"],{type:'text/javascript'}))
+ try{return new Worker(url)}finally{URL.revokeObjectURL(url)}
+}
+function train(afterLoss = false, rounds = 1) {
+  if (training) return
+  clearTimeout(timer)
+  const previous = status,
+    startGen = gen
+  training = true
+  status = 'training'
+  controls()
+  let wins = 0,
+    nonce
+  const report = (done, total, phase) => {
+    const progress = $('#trainingProgress')
+    if (!progress) return
+    progress.max = total * rounds
+    progress.value = (gen - startGen) * total + done
+    $('#stageName').textContent = '第 ' + (gen + 1) + ' 代 · ' + phase
+    $('#stageInfo').textContent = '已完成 ' + (gen - startGen) + ' / ' + rounds + ' 代，' + wins + ' 次提升'
+  }
+  overlay(
+    '<h2 id="stageName"></h2><progress id="trainingProgress"></progress><p id="stageInfo" role="status"></p><button class="stop" data-action="cancel">停止训练</button>',
+  )
+  function finish(stopped = false) {
+    if (!training) return
+    trainer?.terminate()
+    trainer = null
+    cancelTraining = null
+    training = false
+    status = previous
+    const note = stopped
+      ? '训练已停止，已完成的代数已保存'
+      : wins
+        ? wins + ' 次提升，榜首均分 ' + fmt(pool[0].avg)
+        : '本轮未超越原成绩，已保留原策略'
+    if (status === 'over') {
+      const again =
+        !stopped && afterLoss && autoEvolve && mode === 'auto' && !dialog.open && !document.hidden
+      gameOver(note + (again ? '<br>3 秒后自动开始下一局' : ''))
+      if (again)
+        timer = setTimeout(() => {
+          if (status === 'over' && autoEvolve && !document.hidden && !dialog.open) reset(true)
+        }, 3000)
+    } else {
+      if (previous === 'paused' || (previous === 'playing' && (document.hidden || dialog.open))) {
+        status = 'playing'
+        pause()
+      } else overlay()
+      toast(note)
+    }
+    target = null
+    elapsed = 0
+    controls()
+    paint(performance.now())
+  }
+  cancelTraining = () => finish(true)
+  function complete(next) {
+    const before = pool[0].avg
+    const changes = next.filter((p) => p.avg > pool.find((q) => q.id === p.id).avg).length
+    wins += changes
+    pool = next
+    gen++
+    history.unshift({ gen, before, after: pool[0].avg, wins: changes })
+    history = history.slice(0, 6)
+    save()
+    ranking()
+    if (gen - startGen < rounds) startRound()
+    else finish()
+  }
+  function startRound() {
+    nonce = seed()
+    report(0, pool.length * (offspring + 3), '初选')
+    if (trainer) trainer.postMessage({ pool, seed: nonce })
+    else {
+      const fn = cancelTraining
+      setTimeout(() => {
+        if (fn === cancelTraining) complete(evolve(pool, nonce, report))
+      }, 30)
+    }
+  }
+  try {
+    trainer = makeWorker()
+    trainer.onmessage = ({ data }) => {
+      if (!training) return
+      if (data.pool) complete(data.pool)
+      else report(data.done, data.total, data.phase)
+    }
+    trainer.onerror = (e) => {
+      e.preventDefault()
+      trainer?.terminate()
+      trainer = null
+      if (training) startRound()
+    }
+  } catch {
+    trainer = null
+  }
+  startRound()
+}
+function settle() {
+  const out = lock(g)
+  if (!out) return
+  target = null
+  elapsed = 0
+  if (out.gain) {
+    if (!reduced && (mode === 'manual' || speed <= 10)) view.burst(out.rows, out.gain)
+    beep(600 + out.rows.length * 80, 0.15)
+    delay = mode === 'manual' ? 0 : Math.min(180, 200 / speed)
+  } else if (mode === 'manual' || speed <= 5) beep(150, 0.045)
+  if (g.score > record) {
+    record = g.score
+    save()
+  }
+  score()
+  if (g.over) {
+    status = 'over'
+    gameOver()
+    controls()
+    beep(96, 0.34)
+    if (autoEvolve) train(true)
+  }
+}
+function input(action) {
+  if (mode !== 'manual' || status !== 'playing' || training) return
+  if (action === 'left') slide(g, -1, 0)
+  if (action === 'right') slide(g, 1, 0)
+  if (action === 'rotate') rotate(g)
+  if (action === 'down') {
+    elapsed = 0
+    if (!slide(g, 0, 1)) settle()
+  }
+  if (action === 'slam') settle()
+  paint(performance.now())
+}
+function step(dt) {
+  if (delay > 0) {
+    delay -= dt
+    return
+  }
+  if (mode === 'auto') {
+    target ??= bestMove(g, current().weights)
+    elapsed += dt * speed
+    if (elapsed >= 1120) {
+      const extra = elapsed - 1120
+      g.piece = target
+      settle()
+      if (status === 'playing') elapsed = Math.min(1100, extra)
+    }
+  } else {
+    elapsed += dt
+    if (elapsed > Math.max(130, 710 - 65 * (level(g) - 1))) {
+      elapsed = 0
+      if (!slide(g, 0, 1)) settle()
+    }
+  }
+}
+function paint(now) {
+  let piece = g.piece
+  if (status === 'ready' && !g.placed && mode === 'auto') piece = { ...piece, y: 2 }
+  if (target && mode === 'auto' && !reduced) {
+    const t = elapsed / 1120
+    const rotations = Math.min(target.t, Math.floor(t * 14))
+    const ratio = Math.min(1, Math.max(0, (t - 0.2) / 0.26))
+    let x = piece.x,
+      r = piece.r
+    const tmp = { piece: { ...piece }, board: g.board }
+    for (let i = 0; i < rotations; i++) rotate(tmp)
+    x = tmp.piece.x
+    r = tmp.piece.r
+    const fall = Math.max(0, (t - 0.46) / 0.54)
+    const from = g.placed === 0 && piece.y === 0 ? 2 : piece.y
+    piece = { ...piece, r, x: x + (target.x - x) * ratio, y: from + (target.y - from) * fall ** 1.5 }
+  }
+  view.draw(g, piece, target, now)
+}
+function tick(now) {
+  const dt = Math.min(100, now - (last || now))
+  last = now
+  if (status === 'playing' && !document.hidden) {
+    step(dt)
+    paint(now)
+  } else if (view.fx.length) paint(now)
+  requestAnimationFrame(tick)
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button')
+  if (!b || b.disabled) return
+  const { action, mode: m, speed: s, input: key, strategy } = b.dataset
+  if (m) return switchMode(m)
+  if (s) {
+    speed = +s
+    controls()
+    save()
+    return
+  }
+  if (key) return input(key)
+  if (strategy !== undefined) return choose(+strategy)
+  switch (b.id || action) {
+    case 'run':
+      toggle()
+      break
+    case 'sound':
+      sound = !sound
+      if (sound) {
+        try {
+          audio ??= new AudioContext()
+          audio.resume()
+          beep(570)
+        } catch {
+          sound = false
+          toast('浏览器不支持音效')
+        }
+      }
+      soundButton()
+      break
+    case 'evolve':
+      autoEvolve = !autoEvolve
+      if (!autoEvolve && status === 'over') {
+        clearTimeout(timer)
+        gameOver()
+      }
+      ranking()
+      save()
+      break
+    case 'reset':
+      if (status === 'ready' || status === 'over' || g.placed === 0) reset()
+      else
+        dialogOpen(
+          '重新开局？',
+          '<p>本局进度将清空，历史最高分和已训练策略会保留。</p>' + overlayButton('confirm', '重新开局'),
+        )
+      break
+    case 'confirm':
+      dialog.close()
+      reset()
+      break
+    case 'help':
+      help()
+      break
+    case 'details':
+      details()
+      break
+    case 'generation':
+      generation()
+      break
+    case 'batch':
+      train(false, 5)
+      break
+    case 'cancel':
+      cancelTraining?.()
+      break
+    case 'train':
+      train()
+      break
+    case 'close':
+      dialog.close()
+      break
+  }
+})
+document.addEventListener('keydown', (e) => {
+  if (dialog.open || e.ctrlKey || e.metaKey || e.altKey) return
+  if (e.code === 'KeyP' && !e.repeat) {
+    e.preventDefault()
+    toggle()
+    return
+  }
+  const key = {
+    ArrowLeft: 'left',
+    ArrowRight: 'right',
+    ArrowDown: 'down',
+    ArrowUp: 'rotate',
+    Space: 'slam',
+    KeyA: 'left',
+    KeyD: 'right',
+    KeyW: 'rotate',
+    KeyS: 'down',
+  }[e.code]
+  if (key && mode === 'manual' && status === 'playing') {
+    e.preventDefault()
+    if (e.repeat && (key === 'rotate' || key === 'slam')) return
+    input(key)
+  }
+})
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    pause()
+    if (status === 'over') {
+      clearTimeout(timer)
+      gameOver()
+    }
+  }
+})
+$$('[data-icon]').forEach((e) => (e.innerHTML = icon(e.dataset.icon)))
+$$('[data-input]').forEach((e) => (e.innerHTML = icon(e.dataset.input, 22)))
+ranking()
+controls()
+soundButton()
+score()
+paint(performance.now())
+requestAnimationFrame(tick)
+</script>
+  </body>
+</html>
