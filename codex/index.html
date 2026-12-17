@@ -6,7 +6,7 @@
     <title>Codex · 互动作品集</title>
     <meta
       name="description"
-      content="从大国的崛起、星轨打字到唐诗舆图、掌纹志、方块进化和魔方还原助手，探索六个浏览器互动作品。"
+      content="探索书脉、大国的崛起、星轨打字、唐诗舆图、掌纹志、方块进化和魔方还原助手七个浏览器互动作品。"
     />
     <link rel="icon" href="covers/mark.svg" type="image/svg+xml" />
     <link rel="preload" as="image" href="covers/rise.webp" />
@@ -256,7 +256,7 @@
       }
       .gallery {
         display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-columns: repeat(6, minmax(0, 1fr));
         gap: clamp(16px, 1.65vw, 27px);
       }
       .card {
@@ -395,7 +395,7 @@
           aspect-ratio: 1.8;
         }
       }
-      @media (min-width: 961px) and (max-width: 1120px) {
+      @media (min-width: 961px) and (max-width: 1240px) {
         .gallery {
           grid-template-columns: repeat(3, minmax(0, 1fr));
           row-gap: 26px;
@@ -585,6 +585,14 @@
         <section aria-labelledby="more">
           <h2 id="more">更多作品</h2>
           <div class="gallery">
+            <a class="card" href="test07/index.html" aria-labelledby="shumai">
+              <div class="cover"><img src="covers/shumai.webp" alt="" /></div>
+              <div class="title">
+                <h3 id="shumai">书脉</h3>
+                <svg aria-hidden="true"><use href="#arrow" /></svg>
+              </div>
+              <p>把电子书目录画成脑图，逐章看摘要。</p>
+            </a>
             <a class="card" href="test06/index.html" aria-labelledby="star-type">
               <div class="cover"><img src="covers/star-type.webp" alt="" /></div>
               <div class="title">
