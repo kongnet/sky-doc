@@ -6,7 +6,7 @@
     <title>Codex · 互动作品集</title>
     <meta
       name="description"
-      content="从七国兴衰到唐诗行迹，探索大国的崛起、唐诗舆图、掌纹志、方块进化和魔方还原助手五个浏览器应用。"
+      content="从大国的崛起、星轨打字到唐诗舆图、掌纹志、方块进化和魔方还原助手，探索六个浏览器互动作品。"
     />
     <link rel="icon" href="covers/mark.svg" type="image/svg+xml" />
     <link rel="preload" as="image" href="covers/rise.webp" />
@@ -256,7 +256,7 @@
       }
       .gallery {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
         gap: clamp(16px, 1.65vw, 27px);
       }
       .card {
@@ -393,6 +393,12 @@
         }
         .cover {
           aspect-ratio: 1.8;
+        }
+      }
+      @media (min-width: 961px) and (max-width: 1120px) {
+        .gallery {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          row-gap: 26px;
         }
       }
       @media (max-width: 960px) {
@@ -579,6 +585,14 @@
         <section aria-labelledby="more">
           <h2 id="more">更多作品</h2>
           <div class="gallery">
+            <a class="card" href="test06/index.html" aria-labelledby="star-type">
+              <div class="cover"><img src="covers/star-type.webp" alt="" /></div>
+              <div class="title">
+                <h3 id="star-type">星轨打字</h3>
+                <svg aria-hidden="true"><use href="#arrow" /></svg>
+              </div>
+              <p>拼出下落的单词，听发音、看释义。</p>
+            </a>
             <a class="card" href="test04/index.html" aria-labelledby="tang">
               <div class="cover"><img src="covers/tang.webp" alt="" /></div>
               <div class="title">
